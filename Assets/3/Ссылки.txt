@@ -1,0 +1,7 @@
+﻿3 — Дрон
+
+1 — Код:
+https://github.com/JarWithJam/PC-2026/tree/main/Assets/3/Scripts
+
+2 — Видео:
+https://github.com/JarWithJam/PC-2026/blob/main/Assets/3/drone.wmv

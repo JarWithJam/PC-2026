@@ -1,0 +1,7 @@
+﻿2 — Кукурузник
+
+1 — Код:
+https://github.com/JarWithJam/PC-2026/tree/main/Assets/2/Scripts
+
+2 — Видео:
+https://github.com/JarWithJam/PC-2026/blob/main/Assets/2/plane.wmv

@@ -1,0 +1,7 @@
+﻿1 — Пушка
+
+1 — Код:
+https://github.com/JarWithJam/PC-2026/tree/main/Assets/1/Scripts
+
+2 — Видео:
+https://github.com/JarWithJam/PC-2026/blob/main/Assets/1/Canon.wmv
