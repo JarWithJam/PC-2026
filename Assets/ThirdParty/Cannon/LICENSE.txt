@@ -1,0 +1,13 @@
+Asset: low poly canon
+Author: tbbk
+Source: https://opengameart.org/content/low-poly-canon
+Download: https://opengameart.org/sites/default/files/low_poly_canon.zip
+License declared by author: CC0 1.0 Universal (Public Domain Dedication)
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Retrieved: 2026-10-22
+Original archive SHA-256: 98b7491d3981b6d07d04287fa3bc0d10438285ddf9049be599a1b316d4a7a0f9
+
+Original OBJ/MTL are retained. Derived GameReadyBarrel.obj and
+GameReadyCarriage.obj separate the author's barrel and carriage groups,
+align the barrel axis, and adjust origin/scale for the existing stationary
+cannon controller. Materials are configured for Unity's built-in renderer.

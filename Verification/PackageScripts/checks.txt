@@ -1,0 +1,6 @@
+PASS: Existing 501 points and 0.02 s survive package field-name migration
+PASS: Complete package DrawVacuum produces the analytic parabola
+PASS: Package ForceVisualizer records wing/tail lift and drag, thrust and gravity
+PASS: Package Force stores the correct aircraft weight vector
+PASS: Displayed wing vector agrees with the applied aerodynamics
+PASS: Refreshing Gizmos neither accumulates entries nor changes physical velocity

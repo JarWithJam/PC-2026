@@ -1,0 +1,27 @@
+PASS: Startup opens the gate task with the physical drone enabled
+PASS: Four-second neutral hover: height drift < 0.3 m and tilt < 3 degrees
+PASS: Space raises the drone by more than one metre in one second
+PASS: Left Ctrl reduces thrust and produces descent
+PASS: W pitches down and moves forward by more than 0.5 m
+PASS: A produces a physical left roll exceeding five degrees
+PASS: Source quaternion PD stabilizer returns the drone to under three degrees after four seconds
+PASS: E yaws right while auto-level leaves yaw free
+PASS: Q yaws left, matching the course script signs
+PASS: T disables the actual auto-level component
+PASS: Without stabilization the released drone remains tilted
+PASS: R restores the start, clears velocity, and enables stabilization
+PASS: Native crossing of gate 2 before gate 1 is ignored
+PASS: Native reverse crossing is ignored
+PASS: Entering the trigger without completing the opening does not count
+PASS: Native solid crossbar collision blocks an overlapping rotor envelope
+PASS: Completing an attempt after a real crossbar collision is rejected as unclean
+PASS: Uninterrupted native flight passes all five unequal-height gates using only virtual W/S and Space/Ctrl input, with no teleports or contacts
+PASS: Course timer runs from first complete passage to last
+PASS: Finish freezes the timer
+PASS: R resets progress, timer, and contact attempts
+PASS: Tab preserves access to the quaternion comparison
+PASS: The old gimbal lock preset still works
+PASS: Quaternion and Euler controls remain independent at the singularity
+PASS: Tab returns to the gate course at the start
+PASS: HUD has finite flight telemetry
+DRONE_GATE_PLAY_CHECKS_PASSED

@@ -1,0 +1,173 @@
+[type 0] Дальше: Задание №2 — дрон сквозь рамки
+  [type 1] Уважаемый студент! Если что-то не работает или вы что-то не знаете - читайте документацию или гуглите!!!
+  [type 7] Задание №2. Дрон сквозь рамки
+  [type 1] Выдача 8 октября · срок 19 ноября (принимать можно с 22 октября)
+  [type 1] Зачёт — все четыре задания; работа показывается на паре, не более двух работ за одну дату, просрочка без штрафа.
+  [type 7] Что нужно сделать (обязательно)
+  [type 1] Соберите в Unity сцену, в которой дрон пролетает коридор из рамок.
+  [type 5] Дрон на одном Rigidbody. Тяга действует вдоль корпуса; ручное управление тремя осями (тангаж, крен, рыскание) и газом; стабилизатор возвращает корпус к горизонту. Основа — компоненты из занятий 4 и 5 (DroneLift, DroneManualAttitude, DroneAutoLevel).
+  [type 5] Коридор минимум из 5 рамок разной высоты. Рамки стоят одна за другой вдоль полёта, центры проёмов на разной высоте; расстояние между ними подберите так, чтобы между рамками можно было выровняться.
+  [type 5] Пролёт сквозь все рамки по порядку, не задевая их. Касание перекладины рамки — не засчитывается как «чистый» пролёт.
+  [type 5] Сцена запускается без ошибок в Console.
+  [type 7] Дополнительно (по желанию)
+  [type 4] Счётчик пройденных рамок и таймер на экране (HUD).
+  [type 4] Режим без стабилизации (переключатель) — чтобы сравнить поведение.
+  [type 4] Подсветка следующей рамки.
+  [type 1] Для счёта рамок можно использовать готовый необязательный помощник — скрипты Gate и GateCourse (ниже). Он только считает пролёты и время; дрон, управление и стабилизатор по-прежнему ваши.
+  [type 7] Что показать на приёме (за ~3 минуты)
+  [type 5] Запуск сцены: дрон висит без ввода, не набирает и не теряет высоту.
+  [type 5] Space поднимает, W двигает вперёд, после наклона стабилизатор возвращает дрон в горизонт.
+  [type 5] Пролёт всех рамок по порядку (по желанию — со счётчиком и таймером).
+  [type 5] Включение и выключение стабилизатора (если сделали режим без стабилизации).
+  [type 5] Ответы на 2–3 вопроса по модели (см. ниже).
+  [type 1] Для самопроверки ориентируйтесь на то, что проверяют автотесты эталонной сцены (значения ориентировочные — ваши коэффициенты могут отличаться):
+  [type 27] 
+{"format": {"tableBlockRowHeader": true, "tableBlockColumnOrder": ["05b6f712-fecf-44e1-9de4-9624799a7f9f", "38b4d58a-93b7-4275-96d8-0599725a57c4"]}}
+    [type 28] 
+{"collectionProperties": {"05b6f712-fecf-44e1-9de4-9624799a7f9f": [{"text": "Проверка", "type": 0, "enhancer": {}}], "38b4d58a-93b7-4275-96d8-0599725a57c4": [{"text": "Критерий", "type": 0, "enhancer": {}}]}}
+    [type 28] 
+{"collectionProperties": {"05b6f712-fecf-44e1-9de4-9624799a7f9f": [{"text": "Висение без ввода", "type": 0, "enhancer": {}}], "38b4d58a-93b7-4275-96d8-0599725a57c4": [{"text": "за 4 с высота меняется меньше чем на 0,3 м, наклон меньше 3°", "type": 0, "enhancer": {}}]}}
+    [type 28] 
+{"collectionProperties": {"05b6f712-fecf-44e1-9de4-9624799a7f9f": [{"text": "Space", "type": 0, "enhancer": {"code": true}}], "38b4d58a-93b7-4275-96d8-0599725a57c4": [{"text": "за 1 с дрон поднимается больше чем на 1 м", "type": 0, "enhancer": {}}]}}
+    [type 28] 
+{"collectionProperties": {"05b6f712-fecf-44e1-9de4-9624799a7f9f": [{"text": "W", "type": 0, "enhancer": {"code": true}}], "38b4d58a-93b7-4275-96d8-0599725a57c4": [{"text": "дрон смещается вперёд больше чем на 0,5 м", "type": 0, "enhancer": {}}]}}
+    [type 28] 
+{"collectionProperties": {"05b6f712-fecf-44e1-9de4-9624799a7f9f": [{"text": "Стабилизатор", "type": 0, "enhancer": {}}], "38b4d58a-93b7-4275-96d8-0599725a57c4": [{"text": "после короткого ", "type": 0, "enhancer": {}}, {"text": "A", "type": 0, "enhancer": {"code": true}}, {"text": " (0,6 с) дрон наклонился больше 5°, а через 4 с наклон меньше 3°", "type": 0, "enhancer": {}}]}}
+    [type 28] 
+{"collectionProperties": {"05b6f712-fecf-44e1-9de4-9624799a7f9f": [{"text": "Коридор", "type": 0, "enhancer": {}}], "38b4d58a-93b7-4275-96d8-0599725a57c4": [{"text": "пролёт всех рамок по порядку", "type": 0, "enhancer": {}}]}}
+  [type 7] Вопросы для устного ответа
+  [type 4] Зачем в стабилизаторе нужна угловая скорость? Что будет, если оставить только возврат по углу?
+  [type 4] Что даёт кватернион ошибки (Quaternion.FromToRotation) по сравнению с углами Эйлера?
+  [type 4] Почему наклонённый дрон снижается, даже если летит вперёд?
+  [type 16] .
+{"ref": {"uuid": "4e816e2e-e9c9-46d8-9f45-7a6eaa76d911"}, "display": "linkPage", "segments": [{"text": ".", "type": 0, "enhancer": {}}]}
+  [type 7] Помощник счёта рамок (необязательно)
+  [type 7] Как собрать рамку
+  [type 1] Размеры взяты из эталонной сцены. Рамка — пустой объект (Frame1, Frame2, …) с четырьмя перекладинами-кубами и триггером в проёме. Ось +Z рамки — направление пролёта: засчитывается только полёт вперёд, по +Z.
+  [type 1] Проём 5 × 4 м (ширина × высота), толщина перекладины 0,25 м:
+  [type 27] 
+{"format": {"tableBlockRowHeader": true, "tableBlockColumnOrder": ["0c385d2f-5b8a-4705-861d-eafe881cde04", "3196e629-f64c-4aed-98db-e4f248cbe97f", "f896ceba-953a-4680-bd6a-3c9e6641479f"]}}
+    [type 28] 
+{"collectionProperties": {"0c385d2f-5b8a-4705-861d-eafe881cde04": [{"text": "Объект", "type": 0, "enhancer": {}}], "3196e629-f64c-4aed-98db-e4f248cbe97f": [{"text": "Локальная позиция", "type": 0, "enhancer": {}}], "f896ceba-953a-4680-bd6a-3c9e6641479f": [{"text": "Масштаб (", "type": 0, "enhancer": {}}, {"text": "Scale", "type": 0, "enhancer": {"code": true}}, {"text": ")", "type": 0, "enhancer": {}}]}}
+    [type 28] 
+{"collectionProperties": {"0c385d2f-5b8a-4705-861d-eafe881cde04": [{"text": "Left", "type": 0, "enhancer": {"code": true}}], "3196e629-f64c-4aed-98db-e4f248cbe97f": [{"text": "(−2,625, 0, 0)", "type": 0, "enhancer": {"code": true}}], "f896ceba-953a-4680-bd6a-3c9e6641479f": [{"text": "(0,25, 4,5, 0,25)", "type": 0, "enhancer": {"code": true}}]}}
+    [type 28] 
+{"collectionProperties": {"0c385d2f-5b8a-4705-861d-eafe881cde04": [{"text": "Right", "type": 0, "enhancer": {"code": true}}], "3196e629-f64c-4aed-98db-e4f248cbe97f": [{"text": "(+2,625, 0, 0)", "type": 0, "enhancer": {"code": true}}], "f896ceba-953a-4680-bd6a-3c9e6641479f": [{"text": "(0,25, 4,5, 0,25)", "type": 0, "enhancer": {"code": true}}]}}
+    [type 28] 
+{"collectionProperties": {"0c385d2f-5b8a-4705-861d-eafe881cde04": [{"text": "Top", "type": 0, "enhancer": {"code": true}}], "3196e629-f64c-4aed-98db-e4f248cbe97f": [{"text": "(0, +2,125, 0)", "type": 0, "enhancer": {"code": true}}], "f896ceba-953a-4680-bd6a-3c9e6641479f": [{"text": "(5, 0,25, 0,25)", "type": 0, "enhancer": {"code": true}}]}}
+    [type 28] 
+{"collectionProperties": {"0c385d2f-5b8a-4705-861d-eafe881cde04": [{"text": "Bottom", "type": 0, "enhancer": {"code": true}}], "3196e629-f64c-4aed-98db-e4f248cbe97f": [{"text": "(0, −2,125, 0)", "type": 0, "enhancer": {"code": true}}], "f896ceba-953a-4680-bd6a-3c9e6641479f": [{"text": "(5, 0,25, 0,25)", "type": 0, "enhancer": {"code": true}}]}}
+  [type 1] Коллайдеры у кубов-перекладин оставьте: именно о них дрон может удариться.
+  [type 1] Затем на корневой объект рамки:
+  [type 5] Добавьте BoxCollider с Is Trigger (его включит и сам Gate) и размером (5, 4, 0,5): триггер заполняет проём.
+  [type 5] Добавьте компонент Gate (код ниже). В массив Frame перетащите Renderer четырёх перекладин — Gate будет красить их: жёлтый — следующая рамка, зелёный — пройдена, серый — ожидает.
+  [type 1] Расставьте рамки вдоль оси +Z с разной высотой центра (например, y = 2,5 и 3,5; шаг 15 м). Дрон стартует перед первой рамкой, носом по +Z.
+  [type 1] Если вы повернули рамку, помните: учитывается её локальная ось +Z.
+  [type 25] using UnityEngine;
+
+namespace SimulationCourse
+{
+    /// <summary>
+    /// Ворота: триггер в проёме рамки. Засчитывается, только если техника летит/едет
+    /// по направлению ворот (forward) и ворота идут в курсе по порядку.
+    /// </summary>
+    [RequireComponent(typeof(BoxCollider))]
+    public sealed class Gate : MonoBehaviour
+    {
+        [SerializeField] private Renderer[] _frame;
+
+        private GateCourse _course;
+
+        public int Index { get; private set; }
+
+        public void Bind(GateCourse course, int index)
+        {
+            _course = course;
+            Index = index;
+            GetComponent<BoxCollider>().isTrigger = true;
+        }
+
+        public void SetColor(Color color)
+        {
+            foreach (Renderer part in _frame) part.material.color = color;
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (_course == null || other.attachedRigidbody == null) return;
+            _course.OnGateEntered(this, other.attachedRigidbody);
+        }
+    }
+}
+{"format": {"language": "C#"}, "segments": [{"text": "using UnityEngine;\n\nnamespace SimulationCourse\n{\n    /// <summary>\n    /// Ворота: триггер в проёме рамки. Засчитывается, только если техника летит/едет\n    /// по направлению ворот (forward) и ворота идут в курсе по порядку.\n    /// </summary>\n    [RequireComponent(typeof(BoxCollider))]\n    public sealed class Gate : MonoBehaviour\n    {\n        [SerializeField] private Renderer[] _frame;\n\n        private GateCourse _course;\n\n        public int Index { get; private set; }\n\n        public void Bind(GateCourse course, int index)\n        {\n            _course = course;\n            Index = index;\n            GetComponent<BoxCollider>().isTrigger = true;\n        }\n\n        public void SetColor(Color color)\n        {\n            foreach (Renderer part in _frame) part.material.color = color;\n        }\n\n        private void OnTriggerEnter(Collider other)\n        {\n            if (_course == null || other.attachedRigidbody == null) return;\n            _course.OnGateEntered(this, other.attachedRigidbody);\n        }\n    }\n}", "type": 0, "enhancer": {}}]}
+  [type 1] Gate ничего не считает сам: при входе дрона в триггер он сообщает об этом трассе GateCourse.
+  [type 25] using UnityEngine;
+
+namespace SimulationCourse
+{
+    /// <summary>Трасса из ворот: порядок прохождения, счётчик и время от первых до последних ворот.</summary>
+    public sealed class GateCourse : MonoBehaviour
+    {
+        private static readonly Color PendingColor = new Color(0.9f, 0.9f, 0.9f);
+        private static readonly Color NextColor = new Color(1f, 0.8f, 0.1f);
+        private static readonly Color PassedColor = new Color(0.2f, 0.8f, 0.3f);
+
+        [SerializeField] private Rigidbody _vehicle;
+        [SerializeField] private Gate[] _gates;
+
+        private bool _running;
+
+        public int Passed { get; private set; }
+        public int Total => _gates.Length;
+        public bool Finished => Passed >= _gates.Length;
+        public float Elapsed { get; private set; }
+
+        private void Awake()
+        {
+            for (int i = 0; i < _gates.Length; i++) _gates[i].Bind(this, i);
+            RefreshColors();
+        }
+
+        private void Update()
+        {
+            if (_running && !Finished) Elapsed += Time.deltaTime;
+        }
+
+        public void OnGateEntered(Gate gate, Rigidbody body)
+        {
+            if (body != _vehicle || Finished || gate.Index != Passed) return;
+            if (Vector3.Dot(body.linearVelocity, gate.transform.forward) <= 0f) return;
+
+            _running = true;
+            Passed++;
+            RefreshColors();
+        }
+
+        private void RefreshColors()
+        {
+            for (int i = 0; i < _gates.Length; i++)
+            {
+                _gates[i].SetColor(i < Passed ? PassedColor : i == Passed ? NextColor : PendingColor);
+            }
+        }
+    }
+}
+{"format": {"language": "C#"}, "segments": [{"text": "using UnityEngine;\n\nnamespace SimulationCourse\n{\n    /// <summary>Трасса из ворот: порядок прохождения, счётчик и время от первых до последних ворот.</summary>\n    public sealed class GateCourse : MonoBehaviour\n    {\n        private static readonly Color PendingColor = new Color(0.9f, 0.9f, 0.9f);\n        private static readonly Color NextColor = new Color(1f, 0.8f, 0.1f);\n        private static readonly Color PassedColor = new Color(0.2f, 0.8f, 0.3f);\n\n        [SerializeField] private Rigidbody _vehicle;\n        [SerializeField] private Gate[] _gates;\n\n        private bool _running;\n\n        public int Passed { get; private set; }\n        public int Total => _gates.Length;\n        public bool Finished => Passed >= _gates.Length;\n        public float Elapsed { get; private set; }\n\n        private void Awake()\n        {\n            for (int i = 0; i < _gates.Length; i++) _gates[i].Bind(this, i);\n            RefreshColors();\n        }\n\n        private void Update()\n        {\n            if (_running && !Finished) Elapsed += Time.deltaTime;\n        }\n\n        public void OnGateEntered(Gate gate, Rigidbody body)\n        {\n            if (body != _vehicle || Finished || gate.Index != Passed) return;\n            if (Vector3.Dot(body.linearVelocity, gate.transform.forward) <= 0f) return;\n\n            _running = true;\n            Passed++;\n            RefreshColors();\n        }\n\n        private void RefreshColors()\n        {\n            for (int i = 0; i < _gates.Length; i++)\n            {\n                _gates[i].SetColor(i < Passed ? PassedColor : i == Passed ? NextColor : PendingColor);\n            }\n        }\n    }\n}", "type": 0, "enhancer": {}}]}
+  [type 1] Условия засчитывания (метод OnGateEntered): вошёл именно ваш Rigidbody; это следующая по порядку рамка (gate.Index == Passed); скорость направлена вдоль +Z рамки. Время (Elapsed) начинает идти с первой пройденной рамки и останавливается после последней. Публичные свойства Passed, Total, Finished, Elapsed можно вывести в свой HUD.
+  [type 7] Как подключить в Inspector
+  [type 5] Пустой объект GateCourse с компонентом GateCourse.
+  [type 5] Поле Vehicle — Rigidbody вашего дрона (корень Drone).
+  [type 5] Массив Gates — рамки в порядке пролёта (элемент 0 — первая рамка).
+  [type 5] В каждом Gate — массив Frame с Renderer перекладин.
+  [type 1] Триггер срабатывает от Rigidbody дрона, поэтому коллайдер дрона должен быть на нём или в его дочерних объектах.
+  [type 7] Срок
+  [type 1] 19 ноября. Сдавать можно с 22 октября, на паре, в конце второго занятия даты; не более двух работ за одну дату. Просрочка без штрафа. Проверка идёт по варианту, выданному 8 октября.
+  [type 7] Подсказки
+  [type 16] .
+{"ref": {"uuid": "a6174693-811d-4fb2-b301-63e09dd525af"}, "display": "linkPage", "segments": [{"text": ".", "type": 0, "enhancer": {}}]}
+  [type 16] .
+{"ref": {"uuid": "4e816e2e-e9c9-46d8-9f45-7a6eaa76d911"}, "display": "linkPage", "segments": [{"text": ".", "type": 0, "enhancer": {}}]}
+  [type 16] .
+{"ref": {"uuid": "f938a31b-ef93-4ab6-9b09-e42a336aacad"}, "display": "linkPage", "segments": [{"text": ".", "type": 0, "enhancer": {}}]}
+  [type 4] Если дрон не проходит рамку, сначала проверьте высоту центра проёма и скорость: слишком быстрый дрон не успевает выровняться.
+  [type 4] Сначала добейтесь висения и стабилизации в пустой сцене, и только потом ставьте рамки.

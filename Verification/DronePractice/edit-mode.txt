@@ -1,0 +1,24 @@
+PASS: Nested yaw -> pitch -> roll hierarchy
+PASS: Both systems reset to identity
+PASS: Euler hierarchy equals Ry * Rx * Rz
+PASS: Pitch +90 aligns yaw and roll axes
+PASS: Quaternion local yaw uses current object axes with correct multiplication order
+PASS: Quaternion control remains independent at the Euler singularity
+PASS: Right Euler mode reproduces the nested system
+PASS: Pitch -90 also aligns the two axes
+PASS: Independent local yaw remains correct at pitch -90
+PASS: Independent local yaw remains correct at pitch 90
+PASS: Mixed-axis rotations match an independent local-space reference across multiple full turns
+PASS: 6000 accumulated steps retain a unit quaternion
+PASS: Zero quaternion is guarded
+PASS: Flight drone uses all three complete SimulationCourse controllers on one dynamic Rigidbody
+PASS: Only one Rigidbody and no duplicate legacy force controllers
+PASS: Course model: cube body, four rotor discs, red forward nose
+PASS: At least five gates with different opening heights
+PASS: Gate Frame1 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame2 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame3 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame4 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame5 has a 5 by 4 opening and four solid crossbars
+PASS: Game-view rings, axes, and arrow belong to the correct transforms
+PASS: Previous scenes preserved and drone appended to build list

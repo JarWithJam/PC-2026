@@ -1,0 +1,202 @@
+[type 0] 3D-пространство: кватернионы для дрона
+
+  [type 9] 
+
+  [type 13] Уважаемый студент! Если что-то не работает или вы что-то не знаете - читайте документацию или гуглите!!!
+
+  [type 9] 
+
+  [type 14] Untitled-1.png
+
+  [type 7] Цель
+
+  [type 1] Реализовать сцену в Unity, которая наглядно показывает:
+
+  [type 5] Как трёхмерный поворот можно собирать из трёх последовательных вращений вокруг осей (Эйлер-углы yaw, pitch, roll).
+
+  [type 5] Что такое gimbal lock (потеря одной степени свободы при определённых углах).
+
+  [type 5] Как это проявляется на реальном объекте в сцене.
+
+  [type 1] Ожидаемый результат: в сцене есть «левая» система из трёх вложенных рамок (yaw → pitch → roll) и стрелка, которая показывает итоговый поворот. При определённых значениях pitch вы увидите, что система ведёт себя странно — это и есть gimbal lock.
+
+  [type 7] Теория: Эйлер-углы и gimbal lock
+
+  [type 7] 1. Эйлер-углы yaw, pitch, roll
+
+  [type 1] В трёхмерном пространстве поворот часто задают тремя углами:
+
+  [type 4] Yaw (рысканье) — поворот вокруг вертикальной оси Y.
+
+  [type 4] Pitch (тангаж) — наклон вокруг оси X (вверх/вниз).
+
+  [type 4] Roll (крен) — поворот вокруг оси Z (наклон «на бок»).
+
+  [type 1] В Unity один из стандартных порядков вращения:
+
+  [type 1] 
+
+  [type 23] R=Ry​(ψ)Rx​(θ)Rz​(ϕ),
+
+  [type 1] где
+ψ — yaw, θ — pitch, ϕ — roll,
+а Rx​,Ry​,Rz​ — матрицы поворота вокруг осей X, Y и Z.
+
+  [type 1] Физическая аналогия: три вложенных карданных подвеса (gimbals):
+
+  [type 5] Наружная рамка вращается по yaw.
+
+  [type 5] Внутри неё вторая рамка вращается по pitch.
+
+  [type 5] Внутри второй — третья рамка вращается по roll.
+
+  [type 7] 2. Что такое gimbal lock
+
+  [type 1] Gimbal lock — это ситуация, когда две оси вращения совпадают, и система теряет одну степень свободы.
+
+  [type 1] В нашей схеме yaw–pitch–roll это происходит, когда средний угол pitch становится равен примерно ±90∘:
+
+  [type 4] рамка pitch поворачивается на 90°;
+
+  [type 4] ось yaw «наклоняется» и становится сонаправленной с осью roll;
+
+  [type 4] два разных поворота (yaw и roll) начинают вращать вокруг одной и той же оси.
+
+  [type 1] Это значит:
+
+  [type 4] некоторые ориентации объекта становятся недостижимыми;
+
+  [type 4] управление по yaw начинает вести себя как roll (и наоборот);
+
+  [type 4] камера/объект «сходит с ума», если смотреть строго вверх или вниз.
+
+  [type 1] Скрипт GimblLock как раз строит такую систему и позволяет поиграться с углами, чтобы увидеть, когда и как возникает gimbal lock.
+
+  [type 7] Разбор скрипта GimblLock
+
+  [type 1] 1. Поля для управления углами
+
+  [type 25] public class GimblLock : MonoBehaviour
+{
+  public enum RightMode { EulerMode, QuaternionMode }
+  
+  [Header("Эйлер углы")] 
+  [Range(-180, 180), SerializeField] private float _yawDeg;   // вращение по Y
+  [Range(-180, 180), SerializeField] private float _pitchDeg; // вращение по X
+  [Range(-180, 180), SerializeField] private float _rollDeg;  // вращение по Z
+  [SerializeField] private RightMode _rightMode = RightMode.QuaternionMode;
+
+  // эйлер
+  private Transform _yawTransform, _pitchTransform, _rollTransform, _leftArrow;
+  ...
+  }
+
+  [type 1] Что здесь важно:
+
+  [type 4] _yawDeg — угол рысканья ψ в градусах.
+
+  [type 4] _pitchDeg — угол тангажа θ.
+
+  [type 4] _rollDeg — угол крена ϕ.
+
+  [type 1] Атрибут [Range(-180, 180)] позволяет удобно крутить слайдер в инспекторе и наблюдать поведение системы при разных углах.
+
+  [type 1] Перечисление RightMode пригодится дальше, когда будет сравниваться работа с Эйлер-углами и кватернионами (для правой части сцены).
+
+  [type 7] 2. Вложенные Transform’ы yaw → pitch → roll
+
+  [type 1] В методе инициализации (обычно Start или Awake) создаются три пустых объекта-носителя:
+
+  [type 1] 
+
+  [type 25] 
+_yawTransform   = new GameObject("Yaw").transform;
+_pitchTransform = new GameObject("Pitch").transform;
+_rollTransform  = new GameObject("Roll").transform;
+
+// Вложенность рамок (карданных подвесов)
+_yawTransform.SetParent(leftRoot, false);        // первая рамка
+_pitchTransform.SetParent(_yawTransform, false); // вторая рамка внутри первой
+_rollTransform.SetParent(_pitchTransform, false);// третья рамка внутри второй
+
+// На самой внутренней рамке висит стрелка
+_leftArrow = CreateArrow("LeftArrow", _rollTransform);
+
+  [type 1] 
+
+  [type 1] Смысл такой структуры:
+
+  [type 4] при вращении yawTransform вокруг оси Y поворачиваются все вложенные объекты;
+
+  [type 4] pitchTransform поворачивает уже «подсистему» pitch+roll;
+
+  [type 4] rollTransform поворачивает только самую внутреннюю часть (стрелку) вокруг её оси.
+
+  [type 1] Таким образом в сцене реализуется формула:Rитог​=Ry​(_yawDeg)Rx​(_pitchDeg)Rz​(_rollDeg)
+
+  [type 23] Rитог​=Ry​(_yawDeg)Rx​(_pitchDeg)Rz​(_rollDeg)
+
+  [type 1] — но не через матрицы напрямую, а через вложенные Transform.
+
+  [type 7] 3. Обновление Эйлер-поворотов каждый кадр
+
+  [type 1] В методе Update() (или отдельном методе, вызываемом из Update) значения _yawDeg, _pitchDeg, _rollDeg из инспектора преобразуются в повороты:
+
+  [type 25] // Псевдокод, смотрите точные строки в своём файле
+_yawTransform.localRotation   = Quaternion.Euler(0f, _yawDeg, 0f);
+_pitchTransform.localRotation = Quaternion.Euler(_pitchDeg, 0f, 0f);
+_rollTransform.localRotation  = Quaternion.Euler(0f, 0f, _rollDeg);
+
+  [type 1] Каждая строка создаёт кватернион поворота вокруг одной оси:
+
+  [type 4] Quaternion.Euler(0, _yawDeg, 0) — поворот вокруг оси Y.
+
+  [type 4] Quaternion.Euler(_pitchDeg, 0, 0) — вокруг оси X.
+
+  [type 4] Quaternion.Euler(0, 0, _rollDeg) — вокруг оси Z.
+
+  [type 1] Unity сам пересчитывает Transform во внутренние матрицы, но логика остаётся:
+
+  [type 23] Rleft​=Ry​(_yawDeg)⋅Rx​(_pitchDeg)⋅Rz​(_rollDeg).
+
+  [type 7] 4. Создание стрелки CreateArrow
+
+  [type 1] В конце скрипта есть вспомогательный метод для визуализации направления:
+
+  [type 25] private Transform CreateArrow(string name, Transform parent)
+{
+    var root = new GameObject(name).transform;
+    root.SetParent(parent, false); 
+        
+    var shaft = GameObject.CreatePrimitive(PrimitiveType.Cube);
+    shaft.name = "shaft";
+    shaft.transform.SetParent(parent, false); 
+    shaft.transform.localScale = new Vector3(0.05f, 0.05f, 1.5f);
+    shaft.GetComponent<Renderer>().material.color = Color.yellow;
+
+    return root;
+}
+
+  [type 1] Что здесь происходит:
+
+  [type 5] Создаётся пустой объект root (логический корень стрелки) и прикрепляется к parent (обычно — к _rollTransform).
+
+  [type 5] Создаётся примитив-куб shaft, который играет роль «стержня» стрелки.
+
+  [type 5] Куб масштабируется так, чтобы он был длинным по оси Z (z = 1.5f), а по X и Y — узким (0.05f).
+
+  [type 5] Материалу куба задаётся жёлтый цвет, чтобы стрелка была заметной.
+
+  [type 1] В результате стрелка показывает локальное направление вперёд финального гимбала. Именно по ней удобно наблюдать, как меняется ориентация при разных комбинациях углов.
+
+  [type 7] Что запомнить по результатам работы со сценой
+
+  [type 5] Эйлер-углы yaw, pitch, roll — удобный способ задавать ориентацию, но он зависит от порядка вращения и может приводить к gimbal lock.
+
+  [type 5] Gimbal lock возникает, когда две оси вращения совпадают (в нашей схеме — при pitch ≈ ±90°).
+
+  [type 5] В Unity gimbal lock можно увидеть, если собирать поворот из трёх вложенных Transform и крутить углы в инспекторе.
+
+  [type 1] 
+
+  [type 0] Решение проблемы gimbal lock с помощью кватернионов

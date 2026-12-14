@@ -1,0 +1,185 @@
+[type 0] Дальше: Занятие 4 — простой дрон: тяга и ручное управление
+[type 1] Уважаемый студент! Если что-то не работает или вы что-то не знаете - читайте документацию или гуглите!!!
+[type 7] Простой дрон: тяга и ручное управление
+[type 1] Занятие 4 · 24 сентября
+[type 7] Цель
+[type 1] Собрать дрона на одном Rigidbody: тяга направлена вдоль корпуса, поворот по трём осям управляется моментами. Стабилизации пока нет — её добавим на следующем занятии и сравним.
+[type 7] Ожидаемый результат
+[type 4] Дрон висит в горизонтальном положении без ввода.
+[type 4] Space увеличивает высоту, Left Ctrl уменьшает тягу.
+[type 4] W/S меняют тангаж, A/D — крен, Q/E — рыскание.
+[type 4] После наклона дрон летит в сторону наклона (и теряет высоту).
+[type 4] Сцена DroneManual сохранена: она нужна как контрольная для следующего занятия.
+[type 7] Подготовка сцены
+[type 1] Сцена DroneManual:
+[type 5] Ground — куб (200, 1, 200) в позиции (0, -0.5, 0) (или Plane).
+[type 5] Пустой объект Drone в (0, 2, 0):
+[type 4] Rigidbody: Mass = 1, Angular Damping = 1, Interpolation = Interpolate, Use Gravity включён, Is Kinematic выключен, вращение не заморожено.
+[type 4] BoxCollider: размер (0.6, 0.15, 0.6).
+[type 5] Дочерние объекты без коллайдеров (удалите Box Collider у примитивов):
+[type 4] Body — куб (0.45, 0.12, 0.45);
+[type 4] четыре Rotor — цилиндры (0.3, 0.01, 0.3) в углах корпуса: (±0.3, 0.08, ±0.3);
+[type 4] Nose — куб (0.1, 0.1, 0.2) в (0, 0, 0.3), красный: он показывает «вперёд» (+Z).
+[type 5] Камера смотрит на дрон сзади и сверху: высота и наклон должны быть видны.
+[type 1] Винты пока визуальные: силы действуют суммарно на корень Drone. Все скрипты ниже вешаются на Drone.
+[type 1] Подготовьте ввод: Project Settings → Player → Active Input Handling — Input System Package. Пример рассчитан на Unity 6 LTS.
+[type 1] Кнопки удерживаются, поэтому Keyboard.current.<key>.isPressed читаем прямо в FixedUpdate: тяга непрерывна и должна применяться на каждом шаге физики (в Update сумма зависела бы от FPS).
+[type 7] Этап 1. Физика тяги
+[type 1] В модели две силы: гравитация и тяга вдоль локальной оси «вверх».
+[type 1] \vec F = m\vec g + \vec F_{\text{тяги}}, \qquad \vec F_{\text{тяги}} = m\,a_{\text{двиг}}\,\hat u,
+[type 1] где \hat u — направление transform.up корпуса. Пока корпус горизонтален, эти силы направлены противоположно. Наклоните корпус — тяга наклонится вместе с ним, и появится горизонтальная составляющая; именно она и двигает дрон вперёд.
+[type 1] Вертикальная составляющая тяги при наклоне на угол \theta уменьшается: a_{\text{двиг}}\cos\theta. Поэтому наклонённый дрон без добавки тяги снижается, даже если летит вперёд.
+[type 1] Чтобы дрон висел, ускорение тяги должно равняться g \approx 9{,}81\ \text{м/с}^2:
+[type 25] тяга = 9.81        → висит
+тяга больше 9.81 → набирает высоту
+тяга меньше 9.81 → снижается
+[type 1] Мы задаём тягу ускорением (ForceMode.Acceleration): оно не зависит от массы Rigidbody, и коэффициенты проще подбирать. Берём -Physics.gravity.y вместо жёсткого 9.81, чтобы не ломать код при смене гравитации. Тяга не бывает отрицательной: моторы в этой модели не тянут вниз.
+[type 7] Этап 2. DroneLift
+[type 1] Создайте DroneLift.cs (например, в Runtime/Drone/) и добавьте к Drone. Суть — метод FixedUpdate:
+[type 25] private void FixedUpdate()
+{
+    Keyboard keyboard = Keyboard.current;
+    float climb = 0f;
+
+    if (keyboard != null)
+    {
+        if (keyboard.spaceKey.isPressed) climb += 1f;
+        if (keyboard.leftCtrlKey.isPressed) climb -= 1f;
+    }
+
+    float acceleration = Mathf.Max(0f, -Physics.gravity.y + climb * climbAcceleration);
+    _body.AddRelativeForce(Vector3.up * acceleration, ForceMode.Acceleration);
+}
+[type 1] Что здесь важно:
+[type 4] climb — +1, −1 или 0 по клавишам Space / Left Ctrl.
+[type 4] Mathf.Max(0f, …) — тяга не уходит ниже нуля.
+[type 4] AddRelativeForce, а не AddForce: направление Vector3.up берётся в осях корпуса. Если написать AddForce(Vector3.up …), тяга всегда будет смотреть строго вверх в мире, и наклон не приведёт к движению вбок.
+[type 4] [RequireComponent(typeof(Rigidbody))] и ссылка _body в Awake — полный файл в разделе «Итоговый код».
+[type 1] ✅ Проверь: без ввода горизонтальный дрон примерно держит высоту; Space поднимает, Left Ctrl даёт снижение. Если дрон улетает без ввода — проверьте, нет ли второго источника тяги (дубль компонента). Если сразу падает — проверьте компонент и Use Gravity.
+[type 1] Не переходите дальше, пока висение не заработало.
+[type 7] Этап 3. Три оси ручного управления
+[type 1] Вместо выставления угла прикладываем угловое ускорение (момент) в осях корпуса:
+[type 27] 
+[type 28] 
+{"0ebe5ddd-592d-4fd7-9c30-60f7a9806885": [{"text": "Локальная ось", "type": 0, "enhancer": {}}], "7bfbef8b-c629-4386-a59c-60da7c331cb9": [{"text": "Действие", "type": 0, "enhancer": {}}], "b2d7e42b-9143-4b21-bc68-44dc200f00e6": [{"text": "Клавиши", "type": 0, "enhancer": {}}]}
+[type 28] 
+{"0ebe5ddd-592d-4fd7-9c30-60f7a9806885": [{"text": "X", "type": 0, "enhancer": {"code": true}}], "7bfbef8b-c629-4386-a59c-60da7c331cb9": [{"text": "Нос вниз / вверх", "type": 0, "enhancer": {}}], "b2d7e42b-9143-4b21-bc68-44dc200f00e6": [{"text": "W/S", "type": 0, "enhancer": {"code": true}}]}
+[type 28] 
+{"0ebe5ddd-592d-4fd7-9c30-60f7a9806885": [{"text": "Z", "type": 0, "enhancer": {"code": true}}], "7bfbef8b-c629-4386-a59c-60da7c331cb9": [{"text": "Крен влево / вправо", "type": 0, "enhancer": {}}], "b2d7e42b-9143-4b21-bc68-44dc200f00e6": [{"text": "A/D", "type": 0, "enhancer": {"code": true}}]}
+[type 28] 
+{"0ebe5ddd-592d-4fd7-9c30-60f7a9806885": [{"text": "Y", "type": 0, "enhancer": {"code": true}}], "7bfbef8b-c629-4386-a59c-60da7c331cb9": [{"text": "Рыскание влево / вправо", "type": 0, "enhancer": {}}], "b2d7e42b-9143-4b21-bc68-44dc200f00e6": [{"text": "Q/E", "type": 0, "enhancer": {"code": true}}]}
+[type 1] Эти же yaw, pitch, roll вы видели в занятии 3; теперь они управляют не углом, а моментом, и угол получается интегрированием. AddRelativeTorque прикладывает момент в осях корпуса: после разворота дрона клавиши по-прежнему относятся к его корпусу, а не к мировым осям.
+[type 1] Создайте DroneManualAttitude.cs, добавьте к Drone. Метод FixedUpdate:
+[type 25] private void FixedUpdate()
+{
+    Keyboard keyboard = Keyboard.current;
+    if (keyboard == null) return;
+
+    float pitch = (keyboard.wKey.isPressed ? 1f : 0f)
+        - (keyboard.sKey.isPressed ? 1f : 0f);
+    float roll = (keyboard.aKey.isPressed ? 1f : 0f)
+        - (keyboard.dKey.isPressed ? 1f : 0f);
+    float yaw = (keyboard.eKey.isPressed ? 1f : 0f)
+        - (keyboard.qKey.isPressed ? 1f : 0f);
+
+    Vector3 angularAcceleration = new Vector3(
+        pitch * pitchAcceleration,
+        yaw * yawAcceleration,
+        roll * rollAcceleration);
+    _body.AddRelativeTorque(angularAcceleration, ForceMode.Acceleration);
+}
+[type 1] Три поля [SerializeField, Min(0f)] private float — pitchAcceleration (4), rollAcceleration (4), yawAcceleration (2); полный файл — в «Итоговом коде».
+[type 1] Обратите внимание на порядок компонент Vector3: X, Y, Z — то есть pitch, yaw, roll. Он не совпадает с порядком клавиш в таблице.
+[type 1] Знаки: положительный момент вокруг +X опускает нос (+Z уходит вниз), положительный вокруг +Z кренит влево, положительный вокруг +Y поворачивает вправо — поэтому A и W дают +1, а для E — +1, для Q — −1.
+[type 1] ✅ Проверь: перед запуском покажите рукой, куда опустится нос от W. В Play Mode W опускает нос, S поднимает, A/D кренят, Q/E поворачивают. Начните с предложенных коэффициентов и меняйте по одному.
+[type 7] Этап 4. Испытание: короткое нажатие W
+[type 5] Повисите без ввода, затем на долю секунды нажмите W и отпустите.
+[type 5] Нос опустится; у тяги появится горизонтальная составляющая.
+[type 5] Дрон начнёт лететь вперёд и немного снижаться.
+[type 5] Отпустите W. Почему поворот не остановился мгновенно?
+[type 1] У корпуса есть угловая скорость. Отпускание клавиши убирает момент, но не стирает уже набранное вращение; Angular Damping лишь постепенно её гасит, а угол сам к нулю не возвращается — дрон остаётся наклонённым и продолжает уходить. Не «лечите» это записью transform.rotation: на следующем занятии мы добавим физическую коррекцию.
+[type 1] Если удерживать W дольше, дрон может перевернуться — это нормально для ручного управления без стабилизации и как раз мотивирует следующее занятие.
+[type 1] ✅ Проверь: сцена DroneManual запускается без ошибок в Console; W/A/S/D, Q/E, Space, Left Ctrl дают ожидаемые реакции; сцена сохранена.
+[type 7] Итоговый код
+[type 25] using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SimulationCourse
+{
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class DroneLift : MonoBehaviour
+    {
+        [SerializeField, Min(0f)] private float climbAcceleration = 7f;
+
+        private Rigidbody _body;
+
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+        }
+
+        private void FixedUpdate()
+        {
+            Keyboard keyboard = Keyboard.current;
+            float climb = 0f;
+
+            if (keyboard != null)
+            {
+                if (keyboard.spaceKey.isPressed) climb += 1f;
+                if (keyboard.leftCtrlKey.isPressed) climb -= 1f;
+            }
+
+            float acceleration = Mathf.Max(0f, -Physics.gravity.y + climb * climbAcceleration);
+            _body.AddRelativeForce(Vector3.up * acceleration, ForceMode.Acceleration);
+        }
+    }
+}
+[type 25] using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SimulationCourse
+{
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class DroneManualAttitude : MonoBehaviour
+    {
+        [SerializeField, Min(0f)] private float pitchAcceleration = 4f;
+        [SerializeField, Min(0f)] private float rollAcceleration = 4f;
+        [SerializeField, Min(0f)] private float yawAcceleration = 2f;
+
+        private Rigidbody _body;
+
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+        }
+
+        private void FixedUpdate()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            float pitch = (keyboard.wKey.isPressed ? 1f : 0f)
+                - (keyboard.sKey.isPressed ? 1f : 0f);
+            float roll = (keyboard.aKey.isPressed ? 1f : 0f)
+                - (keyboard.dKey.isPressed ? 1f : 0f);
+            float yaw = (keyboard.eKey.isPressed ? 1f : 0f)
+                - (keyboard.qKey.isPressed ? 1f : 0f);
+
+            Vector3 angularAcceleration = new Vector3(
+                pitch * pitchAcceleration,
+                yaw * yawAcceleration,
+                roll * rollAcceleration);
+            _body.AddRelativeTorque(angularAcceleration, ForceMode.Acceleration);
+        }
+    }
+}
+[type 7] Частые ошибки
+[type 4] Код не компилируется / Keyboard не найден. Включён только старый Input Manager. Включите Input System Package; имена файлов должны совпадать с именами классов.
+[type 4] Дрон не наклоняется. В Rigidbody заморожено вращение (Constraints → Freeze Rotation) либо Is Kinematic включён.
+[type 4] Дрон улетает вверх без ввода. Два компонента DroneLift или второй источник тяги.
+[type 4] Дрон падает сразу. Не добавлен DroneLift на корень Drone или тяга посчитана не от -Physics.gravity.y.
+[type 4] Наклон не двигает дрон вбок. Использован AddForce вместо AddRelativeForce: тяга всегда смотрит вверх в мире.
+[type 4] Клавиша W поднимает нос. Проверьте локальную ось up и forward корня Drone: визуальная модель не должна быть повёрнута относительно корня, а Rigidbody — висеть на корне.
+[type 4] Устаревшие свойства Unity. В Unity 6 — linearVelocity и angularDamping, а не velocity и drag.
+[type 4] Поведение зависит от FPS. Ввод читается в Update, а силы прикладываются в FixedUpdate; читайте удерживаемые клавиши в FixedUpdate, как в примерах.
+[type 0] Дальше: Занятие 5 — дрон: стабилизация

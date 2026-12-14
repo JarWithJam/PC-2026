@@ -1,0 +1,13 @@
+Historical model-integration snapshot before package script integration. Current checks: Verification/PackageScripts/integration.txt.
+PASS: Downloaded CC0 cannon by tbbk and CC0 biplane by mfep installed in the same project.
+PASS: Original models, texture, author/source/license records included.
+PASS: Cannon barrel follows the existing pivot, muzzle, preview and shot direction; cannon remains stationary.
+PASS: Downloaded propeller is visible and rotates through the existing Engine in real Play Mode.
+PASS: All 14 gameplay scripts unchanged.
+PASS: All 12 serialized aircraft Rigidbody/Collider component blocks unchanged.
+PASS: 20 aircraft edit/PhysX checks, including 30 s neutral flight.
+PASS: 16 aircraft Play Mode checks, including visible propeller rotation.
+PASS: 10 cannon regression groups and real cannon Play Mode.
+PASS: Both scenes, prefab, model mesh and material GUID references resolve.
+PASS: Source-identical isolated Unity copy used; no screen or Windows input control.
+PASS: Rendered both game cameras and detail views; visually inspected materials, orientation and scale.

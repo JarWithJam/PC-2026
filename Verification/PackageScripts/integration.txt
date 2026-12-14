@@ -1,0 +1,12 @@
+PASS: 11 original C# scripts extracted unchanged from aaaaaaaaaa.unitypackage.
+PASS: 4 complete classes actively reused: Force, LectureOne.ForceVisualizer, QuadricDrag, LecturePackage.TrajectoryRenderer.
+PASS: Force.cs is byte-for-byte identical to the package source; the original LectureOne namespace is preserved.
+PASS: Existing scene/prefab script GUIDs and projectile references retained; no duplicate asset GUIDs.
+PASS: 501 trajectory points, 0.02 s step and analytic package DrawVacuum preserved.
+PASS: 6 package integration checks, including live force data without extra physical forces.
+PASS: 10 cannon regression groups, real Space firing and native projectile/target collision in Play Mode.
+PASS: 20 aircraft edit/PhysX checks and 17 aircraft Play Mode checks, including live package visualizers and imported propeller.
+PASS: All 12 aircraft Rigidbody/Collider component blocks unchanged.
+PASS: Aircraft gameplay scripts and downloaded model data unchanged.
+PASS: Original scene-2 file unchanged; its aircraft prefab now includes the visualizers.
+PASS: Verification used an isolated copy; screen and Windows physical input were not controlled.

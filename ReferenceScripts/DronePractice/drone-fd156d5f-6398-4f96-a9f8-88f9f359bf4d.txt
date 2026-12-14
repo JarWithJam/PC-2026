@@ -1,0 +1,231 @@
+[type 0] Решение проблемы gimbal lock с помощью кватернионов
+
+  [type 9] 
+
+  [type 13] Уважаемый студент! Если что-то не работает или вы что-то не знаете - читайте документацию или гуглите!!!
+
+  [type 9] 
+
+  [type 14] Untitled-1.png
+
+  [type 7] Цель этой части
+
+  [type 1] Перейти от представления ориентации через три угла (yaw, pitch, roll)
+к представлению через один кватернион поворота, который:
+
+  [type 4] не теряет степень свободы при любых углах;
+
+  [type 4] позволяет аккумулировать поворот кадр за кадром;
+
+  [type 4] устойчив к численным ошибкам (при регулярной нормализации).
+
+  [type 1] В сцене с GimblLock это реализовано для правой системы (режим RightMode.QuaternionMode).
+
+  [type 7] 2. Теория: кватернион поворота
+
+  [type 7] 2.1. Кватернион как 4D-вектор
+
+  [type 1] Кватернион поворота записывается как:
+
+  [type 23] q=(x,y,z,w),
+
+  [type 1] где:
+
+  [type 4] (x,y,z) — векторная часть,
+
+  [type 4] w — скалярная часть.
+
+  [type 1] Для чистого поворота кватернион должен иметь единичную длину:
+
+  [type 23] ∥q∥=x2+y2+z2+w2
+​=1.
+
+  [type 1] Такой кватернион задаёт поворот на угол α вокруг единичного вектора n=(nx​,ny​,nz​):
+
+  [type 23] q(α,n)=({n}_{x}​sin\frac{a}{2}​, {n}_{y}​sin\frac{a}{2}​, {n}_{z}​sin\frac{a}{2}​, cos\frac{a}{2}).
+
+  [type 1] В Unity этому соответствует метод:
+
+  [type 25] Quaternion.AngleAxis(angleDeg, axis);
+
+  [type 7] 2.2. Композиция поворотов через умножение
+
+  [type 1] Если есть два поворота:
+
+  [type 4] q1​ — «старый» поворот;
+
+  [type 4] q2​ — «новое приращение»,
+
+  [type 1] то итоговый поворот:
+
+  [type 23] q_{new}​=q_1​⋅q_2​.
+
+  [type 1] Умножение кватернионов реализует последовательное выполнение поворотов. В Unity:
+
+  [type 25] Quaternion qNew = qOld * dQ;
+
+  [type 1] Порядок важен: сначала применяется qOld, потом приращение dQ.
+
+  [type 7] 2.3. Нормализация кватерниона
+
+  [type 1] При многократных умножениях длина кватерниона может уйти от 1 из-за ошибок округления.
+Поэтому кватернион регулярно нормализуют:
+
+  [type 23] q_{norm}​=(\frac{x}{∥q∥}​,\frac{y}{∥q∥}​,\frac{z}{∥q∥}​,\frac{w}{∥q∥}​).
+
+  [type 1] Пример функции нормализации (упрощённый вариант):
+
+  [type 25] Quaternion Normalized(Quaternion q)
+{
+    float m = Mathf.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    if (m < 1e-6f)
+        return Quaternion.identity;
+
+    return new Quaternion(q.x / m, q.y / m, q.z / m, q.w / m);
+}
+
+  [type 7] 3. Логика правой системы в GimblLock (QuaternionMode)
+
+  [type 1] Правая часть сцены хранит ориентацию не в трёх вложенных Transform, а в одном кватернионе.
+
+  [type 7] 3.1. Переменные правой части
+
+  [type 1] Идея набора полей (названия могут отличаться, важно назначение):
+
+  [type 25] [SerializeField] private RightMode _rightMode = RightMode.QuaternionMode;
+
+// корень правой системы
+[SerializeField] private Transform _rightRoot;
+
+// текущий кватернион ориентации правой стрелки
+private Quaternion _qRight = Quaternion.identity;
+
+// предыдущие значения углов, чтобы считать приращения
+private float _yawPrev;
+private float _pitchPrev;
+private float _rollPrev;
+
+  [type 1] Смысл:
+
+  [type 4] _rightRoot — объект, который будет крутиться на сцене;
+
+  [type 4] _qRight — накопленная ориентация;
+
+  [type 4] _yawPrev, _pitchPrev, _rollPrev — углы в прошлом кадре для расчёта разностей.
+
+  [type 7] 3.2. Сохранение начального состояния
+
+  [type 1] При запуске сцены (в Start или Awake) фиксируются начальные значения:
+
+  [type 25] _qRight   = Quaternion.identity;
+_yawPrev   = _yawDeg;
+_pitchPrev = _pitchDeg;
+_rollPrev  = _rollDeg;
+
+_rightRoot.rotation = _qRight;
+
+  [type 1] Таким образом, стартовая ориентация — «без поворота».
+
+  [type 7] 3.3. Расчёт приращений углов
+
+  [type 1] В Update() для режима QuaternionMode вычисляются изменения углов относительно прошлого кадра:
+
+  [type 25] if (_rightMode == RightMode.QuaternionMode)
+{
+    float dYaw   = _yawDeg   - _yawPrev;
+    float dPitch = _pitchDeg - _pitchPrev;
+    float dRoll  = _rollDeg  - _rollPrev;
+
+    // ...
+    
+    _yawPrev   = _yawDeg;
+    _pitchPrev = _pitchDeg;
+    _rollPrev  = _rollDeg;
+}
+
+
+  [type 1] То есть:
+
+  [type 1] Δψ=_yawDeg−_yawPrev,Δθ=_pitchDeg−_pitchPrev,Δϕ=_rollDeg−_rollPrev.
+
+  [type 1] Эти приращения трактуются как маленькие повороты, совершённые за один кадр.
+
+  [type 9] 
+
+  [type 7] 3.4. Построение кватерниона приращения dQ
+
+  [type 1] Далее создаётся кватернион, который соответствует повернутым осям правого объекта:
+
+  [type 25] Quaternion dQ =
+    Quaternion.AngleAxis(dRoll,  _rightRoot.forward) *
+    Quaternion.AngleAxis(dPitch, _rightRoot.right)   *
+    Quaternion.AngleAxis(dYaw,   _rightRoot.up);
+
+
+  [type 1] Здесь:
+
+  [type 4] Quaternion.AngleAxis(dYaw, _rightRoot.up) — поворот вокруг локальной оси «вверх»;
+
+  [type 4] Quaternion.AngleAxis(dPitch, _rightRoot.right) — вокруг локальной оси X;
+
+  [type 4] Quaternion.AngleAxis(dRoll, _rightRoot.forward) — вокруг оси «вперёд».
+
+  [type 1] Это соответствует трём поворотам:
+
+  [type 23] dQ=q_{roll​}(Δϕ)⋅q_{pitch}​(Δθ)⋅q_{yaw}​(Δψ),
+
+  [type 1] где каждый q(Δα) строится по формуле кватерниона поворота
+(см. пункт 2.1).
+
+  [type 1] Важно: оси берутся из текущей ориентации _rightRoot,
+поэтому все повороты происходят в локной системе координат «камеры/объекта».
+
+  [type 7] 3.5. Накопление ориентации и применение к Transform
+
+  [type 1] После того как dQ построен, ориентация обновляется:
+
+  [type 25] _qRight = Normalized(_qRight * dQ);
+_rightRoot.rotation = _qRight;
+
+
+  [type 1] Математически:
+
+  [type 23] q_{новый}​=normalize(q_{старый}​⋅dQ).
+
+  [type 4] q_old — накопленный поворот всех предыдущих кадров;
+
+  [type 4] dQ — поворот этого кадра;
+
+  [type 4] Normalized — нормализация, чтобы длина кватерниона оставалась равной 1.
+
+  [type 1] Затем кватернион напрямую назначается в Transform.rotation и Unity сам пересчитывает матрицу поворота.
+
+  [type 7] 4. Gimbal lock исчезает, потому что:
+
+  [type 1] В левой системе (Эйлер-углы):
+
+  [type 4] ориентация жёстко выражена через три угла и порядок умножения Ry​Rx​Rz​;
+
+  [type 4] при pitch ≈ ±90° оси yaw и roll совпадают → gimbal lock.
+
+  [type 1] В правой системе (кватернион):
+
+  [type 4] ориентация хранится в одном объекте Quaternion _qRight;
+
+  [type 4] каждый шаг — это умножение на приращение dQ и нормализация;
+
+  [type 4] нигде нет жёсткого выражения через три угла в фиксированном порядке;
+
+  [type 4] поворот описывается как единичный 4D-вектор, который всегда имеет три степени свободы.
+
+  [type 1] В результате:
+
+  [type 4] правый объект свободно поворачивается во всех направлениях;
+
+  [type 4] нет «залипания» при pitch = ±90°;
+
+  [type 4] поведение остаётся устойчивым даже после сотен и тысяч кадров.
+
+  [type 0] Аэродинамика. Введение.
+
+  [type 1] 

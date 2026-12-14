@@ -1,0 +1,6 @@
+PASS: All active and inactive script references resolve in Assets/Scenes/Assignment01_TargetShooting.unity
+PASS: All active and inactive script references resolve in Assets/Scenes/Assignment02_CornDuster.unity
+PASS: All active and inactive script references resolve in Assets/Scenes/Practice_DroneQuaternions.unity
+PASS: All three wheels start at runway height with low-friction non-bouncing contacts
+PASS: Actual imported visible wheel geometry touches the runway within 3 cm
+PASS: Serialized start and reset settings specify zero speed and throttle

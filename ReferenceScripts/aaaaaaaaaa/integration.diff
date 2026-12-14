@@ -1,0 +1,108 @@
+--- package/Assets/Scripts/ForceVisualizer.cs
++++ Assets/PackageLecture/Scripts/ForceVisualizer.cs
+@@ -1,8 +1,5 @@
+ using System.Collections.Generic;
+-using JetBrains.Annotations;
+-using NUnit.Framework;
+ using UnityEngine;
+-using UnityEngine.Rendering.Universal;
+ 
+ 
+ namespace LectureOne {
+@@ -36,7 +33,7 @@
+             }
+         }
+ 
+-        public void AddForce(Vector3 force, Color color, string name) { }
++        public void AddForce(Vector3 force, Color color, string name) { Forces.Add(new Force(force, color, name)); }
+     }
+ 
+ }
+--- package/Assets/Scripts/QuadricDrag.cs
++++ Assets/PackageLecture/Scripts/QuadricDrag.cs
+@@ -1,25 +1,26 @@
+ using UnityEngine;
+ 
++[RequireComponent(typeof(Rigidbody))]
+ public class QuadricDrag : MonoBehaviour
+ {
+     private float _area;
+     //[SerializeField] private Rigidbody _rigidbody;
+ 
+-    private float _mass = 1f;
+-    private float _radius = 0.1f;
++    protected float _mass = 1f;
++    protected float _radius = 0.1f;
+     private float _dragCoefficient = 0.48f;
+     private float _airDencity = 1.225f;
+     private Vector3 _wind = Vector3.zero;
+-    private Rigidbody _rigidbody;
++    protected Rigidbody _rigidbody;
+ 
+-    private void Awake()
++    protected virtual void Awake()
+     {
+         _rigidbody = GetComponent<Rigidbody>();
+         _area = Mathf.PI * _radius * _radius;
+ 
+     }
+ 
+-    private void FixedUpdate()
++    protected virtual void FixedUpdate()
+     {
+         Vector3 vRel = _rigidbody.linearVelocity - _wind;
+         float speed = vRel.magnitude;
+@@ -30,12 +31,13 @@
+ 
+     }
+ 
+-    public void SetPhysicalParams(float m, float r, float cd, float rho, Vector3 wind, Vector3 initialVelocity)
++    public virtual void SetPhysicalParams(float m, float r, float cd, float rho, Vector3 wind, Vector3 initialVelocity)
+     {
++        if (_rigidbody == null) _rigidbody = GetComponent<Rigidbody>();
+         _mass = Mathf.Max(0.001f, m);
+         _radius = Mathf.Max(0.001f, r);
+-        _dragCoefficient = Mathf.Max(0.001f, cd);
+-        _airDencity = Mathf.Max(0.001f, rho);
++        _dragCoefficient = Mathf.Max(0f, cd);
++        _airDencity = Mathf.Max(0f, rho);
+         _wind = wind;
+ 
+         _rigidbody.mass = _mass;
+--- package/Assets/Scripts/TrajectoryRenderer.cs
++++ Assets/PackageLecture/Scripts/TrajectoryRenderer.cs
+@@ -1,17 +1,23 @@
+ using UnityEngine;
++using UnityEngine.Serialization;
++
++namespace LecturePackage
++{
+ 
+ [RequireComponent(typeof(LineRenderer))]
+ 
+ public class TrajectoryRenderer : MonoBehaviour
+ {
+     [Header("Draw")]
+-    [SerializeField] private int _pointCount = 30;
+-    [SerializeField] private float _timeStep = 0.1f;
+-    [SerializeField] private float _width = 0.02f;
++    [FormerlySerializedAs("_pointsCount")]
++    [SerializeField] protected int _pointCount = 30;
++    [SerializeField] protected float _timeStep = 0.1f;
++    [FormerlySerializedAs("_widthLine")]
++    [SerializeField] protected float _width = 0.02f;
+ 
+-    private LineRenderer _lineRenderer;
++    protected LineRenderer _lineRenderer;
+ 
+-    private void Awake()
++    protected virtual void Awake()
+     {
+         _lineRenderer = GetComponent<LineRenderer>();
+         _lineRenderer.useWorldSpace = true;
+@@ -31,3 +37,5 @@
+         }
+     }
+ }
++
++}

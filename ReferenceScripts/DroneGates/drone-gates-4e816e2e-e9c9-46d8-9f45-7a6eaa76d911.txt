@@ -1,0 +1,136 @@
+[type 0] Дальше: Занятие 5 — дрон: стабилизация
+[type 1] Уважаемый студент! Если что-то не работает или вы что-то не знаете - читайте документацию или гуглите!!!
+[type 7] Дрон: стабилизация
+[type 1] Занятие 5 · 8 октября
+[type 7] Цель
+[type 1] Добавить к ручному дрону из прошлого занятия отдельный компонент-стабилизатор: после наклона корпус сам возвращается к горизонту, а поворот Q/E вокруг вертикали остаётся ручным.
+[type 7] Ожидаемый результат
+[type 4] Сцена DroneAutoLevel — копия DroneManual с добавленным DroneAutoLevel.
+[type 4] После короткого нажатия W (или A) дрон плавно выравнивается и не качается бесконечно.
+[type 4] Q/E по-прежнему управляют рысканием.
+[type 4] Вы можете объяснить, зачем в стабилизаторе нужны и ошибка ориентации, и угловая скорость.
+[type 7] Подготовка сцены
+[type 5] В сцене DroneManual коротко нажмите W и отпустите. Запомните поведение: дрон остаётся наклонённым и уходит.
+[type 5] Скопируйте сцену: DroneManual → DroneAutoLevel. Исходную сцену не меняйте — она контрольная.
+[type 5] В копии добавьте к корню Drone компонент DroneAutoLevel (создадим ниже). DroneLift и DroneManualAttitude оставьте.
+[type 5] Масса, Angular Damping и стартовая высота в двух сценах одинаковые: иначе сравнение нечестное.
+[type 7] Идея: две части контроллера
+[type 1] Если просто тянуть корпус к горизонту, он проскочит ноль и будет качаться: это пружина без амортизатора. Нужны две части:
+[type 1] \vec\alpha = k_p\,\theta\,\hat n \;-\; k_d\,\vec\omega_{\text{наклона}}
+[type 4] \theta\,\hat n — угол и ось поворота, который вернёт корпус к горизонту («ошибка»);
+[type 4] k_p (в коде returnGain) — возвращает к горизонту;
+[type 4] \vec\omega_{\text{наклона}} — угловая скорость наклона корпуса;
+[type 4] k_d (в коде dampingGain) — тормозит эту скорость.
+[type 1] Результат \vec\alpha — угловое ускорение, которое мы приложим как момент (ForceMode.Acceleration).
+[type 1] В линейном приближении для одного угла получается колебание \ddot\theta = -k_p\theta - k_d\dot\theta: коэффициент k_d задаёт затухание. Поэтому ошибка угла около нуля не означает, что вращение закончилось: как у маятника в нижней точке, скорость там максимальна.
+[type 7] Этап 1. Ошибка ориентации
+[type 1] Нам важен только наклон: локальная ось up дрона должна совпасть с мировой вертикалью. Углы Эйлера (eulerAngles) для этого не нужны — вместо этого строим поворот между двумя направлениями:
+[type 25] Quaternion error = Quaternion.FromToRotation(transform.up, Vector3.up);
+[type 1] error — кратчайший поворот от текущей оси up корпуса к мировой вертикали. Если корпус горизонтален, это почти identity. Ось этого поворота перпендикулярна и transform.up, и Vector3.up, поэтому коррекция не трогает рыскание — вращение вокруг самого up.
+[type 1] Дрон, у которого up смотрит вниз, спасти этим способом нельзя: ось поворота неопределена. Поэтому в начале FixedUpdate добавим проверку:
+[type 25] if (Vector3.Dot(transform.up, Vector3.up) <= 0f) return;
+[type 1] Это граница учебной модели: при наклоне больше 90° стабилизатор молчит.
+[type 1] ✅ Проверь: временно выведите Debug.Log(Vector3.Angle(transform.up, Vector3.up)) — на горизонтальном дроне значение около 0, при W растёт.
+[type 7] Этап 2. Угол и ось
+[type 1] Из кватерниона достаём угол и ось:
+[type 25] error = Quaternion.Normalize(error);
+error.ToAngleAxis(out float angleDegrees, out Vector3 axis);
+if (angleDegrees > 180f) angleDegrees -= 360f;
+
+float angleRadians = angleDegrees * Mathf.Deg2Rad;
+[type 4] ToAngleAxis отдаёт градусы, а формула контроллера — в радианах, поэтому умножаем на Mathf.Deg2Rad.
+[type 4] Normalize — страховка от накопленной ошибки длины кватерниона.
+[type 4] Строка с 180f — защита: если угол вышел в диапазон (180°, 360°), берём эквивалентный отрицательный. Для кратчайшего поворота FromToRotation она обычно не срабатывает.
+[type 1] axis — ось в мировых координатах: FromToRotation строится из мировых направлений.
+[type 7] Этап 3. Угловая скорость наклона
+[type 1] Тормозить нужно только вращение, которое меняет наклон. Вращение вокруг самой оси up — это рыскание, его оставляем пилоту, иначе стабилизатор будет блокировать Q/E:
+[type 25] Vector3 tiltVelocity = Vector3.ProjectOnPlane(
+    _body.angularVelocity, transform.up);
+[type 1] ProjectOnPlane вычитает из angularVelocity компонент вдоль transform.up. angularVelocity у Rigidbody задана в мировых осях, как и axis, поэтому их можно складывать.
+[type 7] Этап 4. Сложить и применить
+[type 25] Vector3 correction = axis * (angleRadians * returnGain)
+    - tiltVelocity * dampingGain;
+
+_body.AddTorque(correction, ForceMode.Acceleration);
+[type 4] Первое слагаемое — «пружина»: момент вдоль оси ошибки, пропорциональный углу.
+[type 4] Второе — «амортизатор»: против угловой скорости наклона.
+[type 4] AddTorque — момент в мировых осях (в отличие от AddRelativeTorque в ручном управлении); ForceMode.Acceleration — как и в остальных компонентах, не зависит от массы.
+[type 1] Поля и Awake — стандартные:
+[type 25] [SerializeField, Min(0f)] private float returnGain = 8f;
+[SerializeField, Min(0f)] private float dampingGain = 3f;
+
+private Rigidbody _body;
+
+private void Awake()
+{
+    _body = GetComponent<Rigidbody>();
+}
+[type 1] Собранный файл — в разделе «Итоговый код». Добавьте компонент DroneAutoLevel к Drone в сцене DroneAutoLevel.
+[type 7] Этап 5. Сравните сцены
+[type 1] Выполните одинаковый манёвр в двух сценах:
+[type 5] В DroneManual коротко удерживайте W, затем отпустите.
+[type 5] То же в DroneAutoLevel.
+[type 5] Сравните время возврата и число колебаний.
+[type 5] Повторите с A, затем с Q/E.
+[type 1] ✅ Проверь: во второй сцене дрон возвращается к горизонту (после короткого A и 4 секунд покоя наклон меньше примерно 3°), качания быстро затухают, Q/E продолжают вращать вокруг вертикали. Если стабилизатор почти блокирует Q/E — проверьте строку с ProjectOnPlane и не слишком ли велик Angular Damping.
+[type 1] Заметьте: пока удерживается W, дрон не лежит горизонтально — пилотный момент (pitchAcceleration) уравновешивается моментом стабилизатора. Оценка по модели: при k_p = 8 и 4 рад/с² наклон держится около 4/8 = 0{,}5 рад, то есть порядка 30°; уточните это на сцене. Отпустили клавишу — стабилизатор возвращает корпус к горизонту.
+[type 7] Этап 6. Настройка коэффициентов
+[type 27] 
+[type 28] 
+{"9fedd756-0bc5-458c-83c2-9dbbe608f374": [{"text": "Изменение", "type": 0, "enhancer": {}}], "e0aeca42-9ea7-45e6-a8cd-ecca84e7d10d": [{"text": "Наблюдение", "type": 0, "enhancer": {}}]}
+[type 28] 
+{"9fedd756-0bc5-458c-83c2-9dbbe608f374": [{"text": "Увеличить ", "type": 0, "enhancer": {}}, {"text": "returnGain", "type": 0, "enhancer": {"code": true}}], "e0aeca42-9ea7-45e6-a8cd-ecca84e7d10d": [{"text": "Возврат слишком медленный", "type": 0, "enhancer": {}}]}
+[type 28] 
+{"9fedd756-0bc5-458c-83c2-9dbbe608f374": [{"text": "Увеличить ", "type": 0, "enhancer": {}}, {"text": "dampingGain", "type": 0, "enhancer": {"code": true}}], "e0aeca42-9ea7-45e6-a8cd-ecca84e7d10d": [{"text": "Долгие колебания", "type": 0, "enhancer": {}}]}
+[type 28] 
+{"9fedd756-0bc5-458c-83c2-9dbbe608f374": [{"text": "Уменьшить ", "type": 0, "enhancer": {}}, {"text": "returnGain", "type": 0, "enhancer": {"code": true}}], "e0aeca42-9ea7-45e6-a8cd-ecca84e7d10d": [{"text": "Резкий рывок к горизонту", "type": 0, "enhancer": {}}]}
+[type 1] Меняйте по одному параметру и повторяйте один и тот же манёвр. Числа 8 и 3 — разумный старт для этой сцены (масса 1, Angular Damping = 1), а не универсальные значения: при другой массе или другом шаге физики придётся подбирать заново. Запишите свои значения, чтобы повторить опыт.
+[type 1] Заметьте: Angular Damping самого Rigidbody тоже тормозит вращение и работает вместе с dampingGain.
+[type 7] Граница учебной модели
+[type 1] Контроллер не восстанавливает дрон после переворота более чем на 90° и не считает тягу каждого винта отдельно: четыре винта пока декоративные, силы действуют суммарно. Распределение тяги между роторами — отдельная задача, она не входит в обязательный результат.
+[type 7] Итоговый код
+[type 25] using UnityEngine;
+
+namespace SimulationCourse
+{
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class DroneAutoLevel : MonoBehaviour
+    {
+        [SerializeField, Min(0f)] private float returnGain = 8f;
+        [SerializeField, Min(0f)] private float dampingGain = 3f;
+
+        private Rigidbody _body;
+
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+        }
+
+        private void FixedUpdate()
+        {
+            if (Vector3.Dot(transform.up, Vector3.up) <= 0f) return;
+
+            Quaternion error = Quaternion.FromToRotation(transform.up, Vector3.up);
+            error = Quaternion.Normalize(error);
+            error.ToAngleAxis(out float angleDegrees, out Vector3 axis);
+            if (angleDegrees > 180f) angleDegrees -= 360f;
+
+            float angleRadians = angleDegrees * Mathf.Deg2Rad;
+            Vector3 tiltVelocity = Vector3.ProjectOnPlane(
+                _body.angularVelocity, transform.up);
+            Vector3 correction = axis * (angleRadians * returnGain)
+                - tiltVelocity * dampingGain;
+
+            _body.AddTorque(correction, ForceMode.Acceleration);
+        }
+    }
+}
+[type 7] Частые ошибки
+[type 4] Дрон качается без затухания. Нет торможения: dampingGain = 0 или забыто вычитание tiltVelocity * dampingGain.
+[type 4] Дрон перелетает горизонт и дёргается. Слишком велик returnGain относительно dampingGain.
+[type 4] Стабилизатор блокирует Q/E. Угловая скорость тормозится целиком, а не ProjectOnPlane(..., transform.up).
+[type 4] Дрон крутится вокруг неправильной оси. Использован AddRelativeTorque вместо AddTorque: axis задана в мировых осях.
+[type 4] Коррекция слабая или неверная по размерности. Угол из ToAngleAxis не переведён в радианы.
+[type 4] Разный результат в двух сценах. Разные масса, Angular Damping или стартовая высота — сравнение невалидно.
+[type 4] Дрон после переворота не выравнивается. Это граница модели (Dot ≤ 0): стабилизатор в этом случае намеренно ничего не делает.
+[type 0] Дальше: Задание №2 — дрон сквозь рамки

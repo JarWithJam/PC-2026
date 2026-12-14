@@ -1,0 +1,14 @@
+Asset: Low-Poly Biplane
+Author: mfep
+Source: https://opengameart.org/content/low-poly-biplane
+Download: https://opengameart.org/sites/default/files/biplane.zip
+License declared by author: CC0 1.0 Universal (Public Domain Dedication)
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Retrieved: 2026-10-22
+Original archive SHA-256: 18ba0e37b66d5c15fb774a5e1f8e685cafaca767239a9aaac57a0a338929ebd4
+
+Original biplane.obj and diffuse_512.png are retained. Derived
+GameReadyAirframe.obj and GameReadyPropeller.obj separate the source
+propeller from the airframe, adjust axes/origins/proportions to the existing
+wing/tail points, and retain the source UVs and diffuse texture.
+This is a generic biplane used for the educational Corn Duster assignment.

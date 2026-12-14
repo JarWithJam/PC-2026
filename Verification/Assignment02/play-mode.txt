@@ -1,0 +1,24 @@
+PASS: Stationary runway start, zero throttle, enabled Plane action map
+PASS: Aircraft stays parked on physical wheel contacts without input
+PASS: Parked aircraft reports ground support, approximately 1 G, and no stall warning
+PASS: Shift accelerates along the runway using engine thrust
+PASS: Keyboard S commands rotation for takeoff
+PASS: Native PhysX takeoff clears the runway without teleporting or setting velocity
+PASS: Lift from both wings supports takeoff without a false stall warning
+PASS: W/up, A and Q produce negative pitch, roll and yaw actions
+PASS: Down arrow is an alternative positive pitch binding
+PASS: S pulls up through horizontal tail forces
+PASS: Downloaded propeller mesh is visible and rotates through Engine
+PASS: D rolls right via differential wing lift
+PASS: E yaws right through vertical tail forces
+PASS: Shift increases throttle with delayed engine response
+PASS: Ctrl decreases throttle
+PASS: Space adds aerodynamic brake drag
+PASS: Released actions return to neutral
+PASS: R returns aircraft to its runway parking pose with zero throttle and speed
+PASS: HUD samples finite telemetry and approximately 1 G supported flight
+PASS: Complete package force visualizers update live without accumulating entries
+PASS: Follow camera stays behind the aircraft
+PASS: High AoA produces physical lift loss and stall indication
+PASS: Reset after stall restores stationary runway parking
+ASSIGNMENT02_PLAY_CHECKS_PASSED
