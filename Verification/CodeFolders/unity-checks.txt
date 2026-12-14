@@ -1,0 +1,78 @@
+PASS: Unity 6000.2.5f1 compilation and scene-reference checks after code-folder migration.
+PASS: 45 C# files and their .meta files retain their original bytes and GUIDs.
+
+Verification/checks.txt
+PASS: Scene, prefab references and components resolve
+PASS: Preview timestep matches Unity physics
+PASS: Stationary cannon; power/elevation/yaw; live preview; barrel alignment; limits; rear camera
+PASS: 40 random shots: ranges, preview synchronization, Rigidbody and collider scale
+PASS: 40 targets: random mass/radius, Rigidbody, horizontal velocity and collider scale
+PASS: SphereCast clips the preview at the ground using projectile radius
+PASS: Preview matches real PhysX simulation: m=0,5, r=0,08; max error=0,000000 m
+PASS: Preview matches real PhysX simulation: m=3, r=0,22; max error=0,000000 m
+PASS: Shot/hit counters reject repeated projectile and target hits
+PASS: Mass/radius range experiment exported
+
+Verification/Assignment02/checks.txt
+PASS: Modular aircraft prefab exists
+PASS: Mass 450 kg; native Rigidbody with gravity
+PASS: Damping in required range
+PASS: Interpolation, continuous collisions, lowered COM
+PASS: All five required modules and two independent wings/tails
+PASS: Plane action map: four Value axes, brake and reset buttons
+PASS: AoA uses signed forward/up projections
+PASS: Linear CL then substantial lift loss above 16 degrees
+PASS: Drag grows with angle of attack
+PASS: Wing uses full airspeed for q; AoA keeps forward/up projections
+PASS: Crosswind contributes through velocity minus wind
+PASS: Both tail modules use full relative airspeed for dynamic pressure
+PASS: Lift scales with speed squared
+PASS: No artificial lift at zero airspeed
+PASS: Engine 3.5 kN with smooth throttle response
+PASS: Differential wing lift rolls aircraft in both directions
+PASS: Horizontal tail produces pitch moments in both directions
+PASS: Vertical tail produces yaw moments in both directions
+PASS: Native PhysX: 30 seconds neutral flight remains airborne and stable
+PASS: Both assignments remain in build scene list
+
+Verification/DronePractice/edit-mode.txt
+PASS: Nested yaw -> pitch -> roll hierarchy
+PASS: Both systems reset to identity
+PASS: Euler hierarchy equals Ry * Rx * Rz
+PASS: Pitch +90 aligns yaw and roll axes
+PASS: Quaternion local yaw uses current object axes with correct multiplication order
+PASS: Quaternion control remains independent at the Euler singularity
+PASS: Right Euler mode reproduces the nested system
+PASS: Pitch -90 also aligns the two axes
+PASS: Independent local yaw remains correct at pitch -90
+PASS: Independent local yaw remains correct at pitch 90
+PASS: Mixed-axis rotations match an independent local-space reference across multiple full turns
+PASS: 6000 accumulated steps retain a unit quaternion
+PASS: Zero quaternion is guarded
+PASS: Flight drone uses all three complete SimulationCourse controllers on one dynamic Rigidbody
+PASS: Only one Rigidbody and no duplicate legacy force controllers
+PASS: Course model: cube body, four rotor discs, red forward nose
+PASS: At least five gates with different opening heights
+PASS: Gate Frame1 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame2 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame3 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame4 has a 5 by 4 opening and four solid crossbars
+PASS: Gate Frame5 has a 5 by 4 opening and four solid crossbars
+PASS: Game-view rings, axes, and arrow belong to the correct transforms
+PASS: Previous scenes preserved and drone appended to build list
+
+Verification/PackageScripts/checks.txt
+PASS: Existing 501 points and 0.02 s survive package field-name migration
+PASS: Complete package DrawVacuum produces the analytic parabola
+PASS: Package ForceVisualizer records wing/tail lift and drag, thrust and gravity
+PASS: Package Force stores the correct aircraft weight vector
+PASS: Displayed wing vector agrees with the applied aerodynamics
+PASS: Refreshing Gizmos neither accumulates entries nor changes physical velocity
+
+Verification/Conformance_20261203/scene-checks.txt
+PASS: All active and inactive script references resolve in Assets/Scenes/Assignment01_TargetShooting.unity
+PASS: All active and inactive script references resolve in Assets/Scenes/Assignment02_CornDuster.unity
+PASS: All active and inactive script references resolve in Assets/Scenes/Practice_DroneQuaternions.unity
+PASS: All three wheels start at runway height with low-friction non-bouncing contacts
+PASS: Actual imported visible wheel geometry touches the runway within 3 cm
+PASS: Serialized start and reset settings specify zero speed and throttle

@@ -1,0 +1,2 @@
+PASS: Player compilation with Unity and Input System assemblies.
+PASS: Editor compilation with Unity and Input System assemblies.
