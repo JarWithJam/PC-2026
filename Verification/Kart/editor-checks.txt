@@ -1,0 +1,1 @@
+PASS: Course classes preserved; all four scenes have no missing scripts.

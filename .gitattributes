@@ -11,3 +11,4 @@
 *.tgz binary
 *.fbx binary
 *.wmv binary
+ReferenceScripts/Kart/*.cs.txt text eol=lf

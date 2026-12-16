@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Practice_DroneQuaternions.unity
     guid: a4ac0ff16646c42478a484693deec5d0
+  - enabled: 1
+    path: Assets/Scenes/Assignment04_Kart.unity
+    guid: cad2668b27bdab240b1a5e2d3acf364f
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

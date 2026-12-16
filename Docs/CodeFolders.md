@@ -53,3 +53,8 @@
 | `Assets/PackageLecture/Scripts/ForceVisualizer.cs` | `Assets/2/Scripts/PracticeSource/ForceVisualizer.cs` |
 | `Assets/PackageLecture/Scripts/QuadricDrag.cs` | `Assets/1/Scripts/PracticeSource/QuadricDrag.cs` |
 | `Assets/PackageLecture/Scripts/TrajectoryRenderer.cs` | `Assets/1/Scripts/PracticeSource/TrajectoryRenderer.cs` |
+
+
+## Картинг — 16 декабря 2026 года
+
+Добавлена папка `Assets/4`: пять игровых C#-файлов в Scripts и три редакторских в Editor, а также Input, Materials и Prefabs. Три полных класса взяты из практик с namespace SimulationCourse. Новая сцена — `Assets/Scenes/Assignment04_Kart.unity`; разбор — [KartPractice.md](KartPractice.md). Кольцевая трасса повторно использует Gate, GateCourse и DroneFrameContact из `Assets/3/Scripts/SimulationCourse`. Код папок 1–3 и общие редакторские утилиты сохранены.

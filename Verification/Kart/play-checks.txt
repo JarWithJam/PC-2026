@@ -1,0 +1,14 @@
+PASS: Stationary start on ground, no reverse creep
+PASS: Static loads: front 485.6 N and rear 593.5 N per wheel
+PASS: 12-second acceleration speed=20,55906 m/s, rpm=7852,982
+PASS: Speed ceiling from RPM limiter: speed=20,55906, limiter=0,2940361, torque=4,568946
+PASS: S stops in four seconds without reverse: 5,568737E-07 m/s
+PASS: Sharp steering turns body 33,31662 degrees without rollover; rear slip=0,991874
+PASS: Front visual wheels turn to -30 degrees
+PASS: Space removes rear lateral stiffness
+PASS: Handbrake increases rear slip by 18,15023 m/s (regular=0,991874, handbrake=19,14211)
+PASS: Releasing Space restores normal tyre mode
+PASS: Gamepad stick and buttonSouth drive the assigned Input Actions
+PASS: Telemetry has speed, RPM, torque, rear Fx, front Fy, and four lateral velocities
+PASS: Continuous gamepad-only full lap: eight clean checkpoints, time=21,55986
+PASS: R reloads the scene and resets course, engine, and vehicle

@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-16",
+  "task": "https://buildin.ai/share/b4df7d13-3917-4ca0-9ab9-71fb0ea3c3d6",
+  "unity": "6000.2.5f1",
+  "scene": "Assets/Scenes/Assignment04_Kart.unity",
+  "runtime_namespace": "SimulationCourse",
+  "exact_complete_course_classes": {
+    "KartEngine": "7e9d9fdd36e750b37adb5bb4925130bd5218926252f367c7a31a123fac5ea327",
+    "KartController": "a0c95818c667a2e1ad0c79c37d9a95bebb3907422de0c63f8c74a901442906c9",
+    "KartTelemetry": "5473c6e3780b72b958aa7dc0f120ee41e191a3a66d04e8ee3e92480a2ce92b1e"
+  },
+  "play_assertions_passed": 14,
+  "full_lap_clean_checkpoints": 8,
+  "full_lap_virtual_gamepad_only": true,
+  "old_scenes_scripts_prefabs_packages_unchanged": true,
+  "word_pages_rendered_and_inspected": 8,
+  "csv_editor_polls": 84615,
+  "csv_unique_time_phase_samples": 4036,
+  "source_adjustments": [
+    "Normalized line endings and blank lines only"
+  ],
+  "scene_adjustments": [
+    "Flat ground extended to 2000 m for continuous acceleration demonstration",
+    "Checkpoint trigger extends 0.1 m under floor; physical opening remains 10 x 3 m"
+  ],
+  "optional_not_implemented": [
+    "Settings UI",
+    "KartConfig ScriptableObject"
+  ]
+}
